@@ -2,6 +2,7 @@ local cupid = require("cupid")
 local Global = require("global")
 local res = require("scripts.resources")
 local bird = require("scripts.bird")
+local gifts = require("scripts.gifts")
 local obstacles = require('scripts.obstacles')
 
 function love.load()
@@ -13,6 +14,8 @@ function love.load()
   bird.load()
   obstacles.load()
 
+  gifts.load()
+
   bird.reset()
 end
 
@@ -22,11 +25,15 @@ function love.update(dt)
 
   bird.update(dt)
   obstacles.update(dt)
+
+  gifts.update(dt)
 end
 
 function love.draw()
   bird.draw()
   obstacles.draw()
+
+  gifts.draw()
 
   love.graphics.setColor(1, 1, 1)
 

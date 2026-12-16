@@ -2,7 +2,7 @@ local Global = require('global')
 local cupid = require("cupid")
 local res = require('scripts.resources')
 
-local bird = { x = 50, w = 48, h = 48, vy = 0,
+local bird = { x = 50, w = 64, h = 64, vy = 0,
   jumpForce = -200, gravity = 350,
   angle = 0, rotationV = 0.1
 }
