@@ -50,6 +50,7 @@ end
 
 function gifts.reset()
   gifts.timer = gifts.giftDelay
+  gifts.entities = {}
 end
 
 return gifts

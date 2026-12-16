@@ -12,7 +12,7 @@ local res = {
 function res.load()
   love.graphics.setDefaultFilter("nearest", "nearest")
 
-  --res.fonts.pixel = love.graphics.newFont("fonts/RETRO_SPACE_INV.ttf", 50)
+  res.fonts.pixel = love.graphics.newFont("fonts/RETRO_SPACE_INV.ttf", 40)
 end
 
 function res.play(sound)

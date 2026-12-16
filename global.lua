@@ -1,7 +1,7 @@
-local cupid = require('cupid')
+local cupid = require("cupid")
 
 -- 'start', 'running', 'end'
-local gameState = 'running'
+local gameState = 'start'
 
 local global = {
   score = 0, highscore = 0,
@@ -30,7 +30,18 @@ function global.reset()
   global.score = 0
 end
 
-function global.setStart() gameState = 'start' end
+function global.setStart()
+  local bird = require("scripts.bird")
+  local gifts = require("scripts.gifts")
+  local obstacles = require('scripts.obstacles')
+
+  gameState = 'start'
+  global.reset()
+  gifts.reset()
+  obstacles.reset()
+  bird.reset()
+end
+
 function global.setRunning() gameState = 'running' end
 function global.setEnd() gameState = 'end' end
 

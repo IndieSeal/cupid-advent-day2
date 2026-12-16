@@ -4,7 +4,7 @@ local res = require('scripts.resources')
 
 local bird = { x = 50, w = 64, h = 64, vy = 0,
   jumpForce = -200, gravity = 350,
-  angle = 0, rotationV = 0.1
+  angle = 0, rotationV = 0.1, colBox = {}
 }
 
 local MAX_FALL_VELOCITY = 300
@@ -53,6 +53,12 @@ function bird.update(dt)
     bird.y = yLimit
     bird.vy = 0
   end
+
+  bird.colBox.w = bird.w * 0.75
+  bird.colBox.h = bird.h * 0.75
+  bird.colBox.x = bird.x + (bird.w - bird.colBox.w)/2
+  bird.colBox.y = bird.y + (bird.h - bird.colBox.h)/2
+
   if bird.y > Global.SCREEN_H - bird.h then Global.setEnd() end
 end
 
@@ -66,6 +72,7 @@ end
 
 function bird.reset()
   bird.y = Global.SCREEN_H / 2
+  bird.angle = 0
 end
 
 return bird

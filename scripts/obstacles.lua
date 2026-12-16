@@ -1,10 +1,11 @@
 local Global = require('global')
 local cupid = require('cupid')
 local bird = require('scripts.bird')
+local res = require('scripts.resources')
 
 local obstacles = { speed = 200, pipes = {} }
 
-local timer = 2
+local timer = 0
 
 function obstacles.createNew()
   local variation = love.math.random(obstacles.MIN_VARIATION, obstacles.MAX_VARIATION)
@@ -47,10 +48,11 @@ function obstacles.load()
   obstacles.MAX_VARIATION = 250
   obstacles.y = Global.SCREEN_H / 2
 
+  res.images.grinch = love.graphics.newImage('sprites/grinchHand.png')
+  res.images.chimney = love.graphics.newImage('sprites/chimney.png')
+
   -- Would be cool to make the gap smaller as the game goes
   obstacles.gap = 192
-
-  obstacles.createNew()
 end
 
 function obstacles.update(dt)
@@ -58,7 +60,7 @@ function obstacles.update(dt)
 
   for i = #obstacles.pipes, 1, -1 do
     local pipe = obstacles.pipes[i]
-    if cupid.overlaps(pipe.top, bird) or cupid.overlaps(pipe.bottom, bird) then
+    if cupid.overlaps(pipe.top, bird.colBox) or cupid.overlaps(pipe.bottom, bird.colBox) then
       Global.setEnd()
     end
 
@@ -86,16 +88,18 @@ function obstacles.draw()
     love.graphics.setColor(0, 1, 0)
 
     -- Top
-    love.graphics.rectangle('fill', pipe.top.x, pipe.top.y, pipe.top.w, pipe.top.h)
+    --love.graphics.rectangle('fill', pipe.top.x, pipe.top.y, pipe.top.w, pipe.top.h)
+    res.draw(res.images.grinch, pipe.top, true)
     -- Bottom
-    love.graphics.rectangle('fill', pipe.bottom.x, pipe.bottom.y, pipe.bottom.w, pipe.bottom.h)
-
-    love.graphics.circle('fill', pipe.x, pipe.y, 2)
+    res.draw(res.images.chimney, pipe.bottom, true)
+    --love.graphics.rectangle('fill', pipe.bottom.x, pipe.bottom.y, pipe.bottom.w, pipe.bottom.h)
   end
 end
 
 function obstacles.reset()
   obstacles.pipes = {}
+
+  timer = 0
 end
 
 return obstacles

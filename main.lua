@@ -16,12 +16,20 @@ function love.load()
 
   gifts.load()
 
-  bird.reset()
+  Global.setStart()
 end
 
 function love.update(dt)
   cupid.update(dt)
   Global.update(dt)
+
+  if cupid.input.pressed("jump") and Global.isStart() then
+    Global.setRunning()
+  end
+
+  if cupid.input.pressed("jump") and Global.isEnd() then
+    Global.setStart()
+  end
 
   bird.update(dt)
   obstacles.update(dt)
@@ -30,16 +38,22 @@ function love.update(dt)
 end
 
 function love.draw()
+  love.graphics.clear(0.1, 0.1, 0.44)
+
+  gifts.draw()
   bird.draw()
   obstacles.draw()
 
-  gifts.draw()
-
   love.graphics.setColor(1, 1, 1)
 
-  love.graphics.print("Press Space to jump", 10, 10)
-  love.graphics.print("Score: " .. Global.score, 600, 10)
-  love.graphics.print("Highscore: " .. Global.highscore, 700, 10)
+  love.graphics.setFont(res.fonts.pixel)
+  if Global.isStart() then love.graphics.print("Press Space to start", Global.SCREEN_W/2 - 250, Global.SCREEN_H/2) end
+  if Global.isEnd() then
+    love.graphics.print("You lost!", Global.SCREEN_W/2 - 100, Global.SCREEN_H/2 - 30)
+    love.graphics.print("Press Space to restart", Global.SCREEN_W/2 - 250, Global.SCREEN_H/2 + 30)
+  end
+  love.graphics.print("Highscore: " .. Global.highscore, 450, 10)
+  love.graphics.print("Score: " .. Global.score, 550, 70)
 end
 
 function love.keypressed(key)
