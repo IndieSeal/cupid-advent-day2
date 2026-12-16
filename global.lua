@@ -1,10 +1,35 @@
-local SCREEN_W = love.graphics.getWidth()
-local SCREEN_H = love.graphics.getHeight()
+local cupid = require('cupid')
+
+-- 'start', 'running', 'end'
+local gameState = 'running'
 
 local global = {
-  -- 'start', 'running', 'end'
-  gameState = 'start',
-  SCREEN_W = SCREEN_W, SCREEN_H = SCREEN_H
+  score = 0, highscore = 0,
+  SCREEN_W = love.graphics.getWidth(), SCREEN_H = love.graphics.getHeight()
 }
+
+function global.increaseScore(amount)
+  global.score = global.score + amount
+  if global.score > global.highscore then
+    global.highscore = global.score
+    cupid.save('highscore', global.highscore)
+  end
+end
+
+function global.load()
+  global.highscore = cupid.load('highscore', 0)
+end
+
+function global.reset()
+  global.score = 0
+end
+
+function global.setStart() gameState = 'start' end
+function global.setRunning() gameState = 'running' end
+function global.setEnd() gameState = 'end' end
+
+function global.isStart() return gameState == 'start' end
+function global.isRunning() return gameState == 'running' end
+function global.isEnd() return gameState == 'end' end
 
 return global

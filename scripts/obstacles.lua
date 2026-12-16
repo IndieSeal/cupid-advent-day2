@@ -20,6 +20,7 @@ function obstacles.createNew()
   pipe.y = math.max(minY, math.min(maxY, obstacles.y + variation))
   pipe.w = 80
   pipe.h = Global.SCREEN_H
+  pipe.point = true
 
   -- Pipe Top
   pipe.top.x = pipe.x
@@ -53,15 +54,22 @@ function obstacles.load()
 end
 
 function obstacles.update(dt)
+  if Global.isRunning() == false then return end
+
   for i = #obstacles.pipes, 1, -1 do
     local pipe = obstacles.pipes[i]
     if cupid.overlaps(pipe.top, bird) or cupid.overlaps(pipe.bottom, bird) then
-      print("Touched pipe")
+      Global.setEnd()
     end
 
     pipe.x = pipe.x - (obstacles.speed * dt)
     pipe.top.x = pipe.x
     pipe.bottom.x = pipe.x
+
+    if bird.x >= pipe.x + pipe.w and pipe.point == true then
+      pipe.point = false
+      Global.increaseScore(1)
+    end
 
     if pipe.x <= -pipe.w then table.remove(obstacles.pipes, i) end
   end
@@ -69,7 +77,7 @@ function obstacles.update(dt)
   timer = timer - dt
   if timer <= 0 then
     obstacles.createNew()
-    timer = 3
+    timer = 2
   end
 end
 
@@ -84,6 +92,10 @@ function obstacles.draw()
 
     love.graphics.circle('fill', pipe.x, pipe.y, 2)
   end
+end
+
+function obstacles.reset()
+  obstacles.pipes = {}
 end
 
 return obstacles
