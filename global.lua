@@ -5,6 +5,7 @@ local gameState = 'running'
 
 local global = {
   score = 0, highscore = 0,
+  time = 0, deltaTime = 0,
   SCREEN_W = love.graphics.getWidth(), SCREEN_H = love.graphics.getHeight()
 }
 
@@ -18,6 +19,11 @@ end
 
 function global.load()
   global.highscore = cupid.load('highscore', 0)
+end
+
+function global.update(dt)
+  global.time = global.time + dt
+  global.deltaTime = dt
 end
 
 function global.reset()

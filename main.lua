@@ -1,5 +1,6 @@
 local cupid = require("cupid")
 local Global = require("global")
+local res = require("scripts.resources")
 local bird = require("scripts.bird")
 local obstacles = require('scripts.obstacles')
 
@@ -7,6 +8,7 @@ function love.load()
   cupid.input.bind("jump", { "space", "mouse:1"})
 
   Global.load()
+  res.load()
 
   bird.load()
   obstacles.load()
@@ -16,6 +18,7 @@ end
 
 function love.update(dt)
   cupid.update(dt)
+  Global.update(dt)
 
   bird.update(dt)
   obstacles.update(dt)

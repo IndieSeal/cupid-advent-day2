@@ -1,22 +1,52 @@
 local Global = require('global')
 local cupid = require("cupid")
+local res = require('scripts.resources')
 
 local bird = { x = 50, w = 48, h = 48, vy = 0,
-  jumpForce = -200, gravity = 350
+  jumpForce = -200, gravity = 350,
+  angle = 0, rotationV = 0.1
 }
 
 local MAX_FALL_VELOCITY = 300
 
-function bird.load()
+local explosionParticles = {}
+function createExplosionParticles()
+  local particles = {}
+  particles.ps = love.graphics.newParticleSystem(res.images.explosionPS)
+  particles.ps:setParticleLifetime(0.25, 0.7)
+  particles.ps:setSpeed(80, 260)
+  particles.ps:setSpread(math.pi * 2)
+  particles.ps:setLinearDamping(3, 6)
+  particles.ps:setSizes(1.5, 0.6, 0.1)
+  particles.ps:setColors(1, 1, 0.85, 1, 1, 0.55, 0.1, 0.9,
+                0.25, 0.22, 0.22, 0.4, 0.1, 0.1, 0.1, 0)
+  particles.ps:emit(30)
 
+  particles.x = bird.x + 20
+  particles.y = bird.y + 40
+  table.insert(explosionParticles, particles)
+end
+
+function bird.load()
+  res.images.santa = cupid.sprite('sprites/santa.png')
+  res.images.explosionPS = love.graphics.newImage('sprites/explosionPS.png')
 end
 
 function bird.update(dt)
+  for _, particle in ipairs(explosionParticles) do
+    particle.ps:update(dt)
+  end
+
   if Global.isRunning() == false then return end
 
-  if cupid.input.pressed("jump") then bird.vy = bird.jumpForce end
+  if cupid.input.pressed("jump") then
+    bird.vy = bird.jumpForce
+    createExplosionParticles()
+  end
   bird.vy = math.min(bird.vy + (bird.gravity * dt), MAX_FALL_VELOCITY)
   bird.y = bird.y + (bird.vy * dt)
+
+  bird.angle = (bird.angle + (math.abs(bird.vy) * bird.rotationV * dt))%360
 
   local yLimit = -bird.h/2
   if bird.y < yLimit then
@@ -27,8 +57,11 @@ function bird.update(dt)
 end
 
 function bird.draw()
-  love.graphics.setColor(1, 1, 1)
-  love.graphics.rectangle("fill", bird.x, bird.y, bird.w, bird.h)
+  res.draw(res.images.santa, bird, true)
+
+  for _, particle in ipairs(explosionParticles) do
+    love.graphics.draw(particle.ps, particle.x, particle.y)
+  end
 end
 
 function bird.reset()
