@@ -1,4 +1,6 @@
 local Global = require('global')
+local cupid = require('cupid')
+local bird = require('scripts.bird')
 
 local obstacles = { speed = 200, pipes = {} }
 
@@ -8,17 +10,31 @@ function obstacles.createNew()
   local variation = love.math.random(obstacles.MIN_VARIATION, obstacles.MAX_VARIATION)
   if love.math.random() < 0.5 then variation = -variation end
 
-  local pipe = {}
-  pipe.x = Global.SCREEN_W - 80
-  pipe.gap = obstacles.gap
-  local pipeSize = pipe.gap/2
+  local pipe = { gap = obstacles.gap, top = {}, bottom = {} }
+  local pipeSize = pipe.gap / 2
 
   local minY = obstacles.MARGIN + pipeSize
   local maxY = obstacles.MAX_Y - pipeSize
+
+  pipe.x = Global.SCREEN_W
   pipe.y = math.max(minY, math.min(maxY, obstacles.y + variation))
+  pipe.w = 80
+  pipe.h = Global.SCREEN_H
+
+  -- Pipe Top
+  pipe.top.x = pipe.x
+  pipe.top.y = 0
+  pipe.top.w = pipe.w
+  pipe.top.h = pipe.y - pipeSize
+
+  -- Pipe Bottom
+  local posYBottom = pipe.y + pipeSize
+  pipe.bottom.x = pipe.x
+  pipe.bottom.y = posYBottom
+  pipe.bottom.w = pipe.w
+  pipe.bottom.h = Global.SCREEN_H - posYBottom
 
   obstacles.y = pipe.y
-  print(pipe.y)
 
   table.insert(obstacles.pipes, pipe)
 end
@@ -37,8 +53,17 @@ function obstacles.load()
 end
 
 function obstacles.update(dt)
-  for _, pipe in ipairs(obstacles.pipes) do
+  for i = #obstacles.pipes, 1, -1 do
+    local pipe = obstacles.pipes[i]
+    if cupid.overlaps(pipe.top, bird) or cupid.overlaps(pipe.bottom, bird) then
+      print("Touched pipe")
+    end
+
     pipe.x = pipe.x - (obstacles.speed * dt)
+    pipe.top.x = pipe.x
+    pipe.bottom.x = pipe.x
+
+    if pipe.x <= -pipe.w then table.remove(obstacles.pipes, i) end
   end
 
   timer = timer - dt
@@ -52,11 +77,10 @@ function obstacles.draw()
   for _, pipe in ipairs(obstacles.pipes) do
     love.graphics.setColor(0, 1, 0)
 
-    -- Bottom
-    local posYBottom = pipe.y + pipe.gap / 2
-    love.graphics.rectangle('fill', pipe.x, posYBottom, 80, Global.SCREEN_H - posYBottom)
     -- Top
-    love.graphics.rectangle('fill', pipe.x, 0, 80, pipe.y - pipe.gap / 2)
+    love.graphics.rectangle('fill', pipe.top.x, pipe.top.y, pipe.top.w, pipe.top.h)
+    -- Bottom
+    love.graphics.rectangle('fill', pipe.bottom.x, pipe.bottom.y, pipe.bottom.w, pipe.bottom.h)
 
     love.graphics.circle('fill', pipe.x, pipe.y, 2)
   end
