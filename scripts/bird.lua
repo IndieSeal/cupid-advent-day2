@@ -1,15 +1,14 @@
 local Global = require('global')
 local cupid = require("cupid")
 
-local bird = { vy = 0 }
+local bird = { x = 50, w = 48, h = 48, vy = 0,
+  jumpForce = -200, gravity = 350
+}
 
 local MAX_FALL_VELOCITY = 300
 
 function bird.load()
-  bird.x = 50
   bird.y = Global.SCREEN_H / 2
-  bird.jumpForce = -200
-  bird.gravity = 350
 end
 
 function bird.update(dt)
@@ -21,7 +20,7 @@ end
 
 function bird.draw()
   love.graphics.setColor(1, 1, 1)
-  love.graphics.circle("fill", bird.x, bird.y, 24)
+  love.graphics.rectangle("fill", bird.x, bird.y, bird.w, bird.h)
 
 end
 
