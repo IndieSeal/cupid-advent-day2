@@ -18,7 +18,10 @@ function global.increaseScore(amount)
 end
 
 function global.load()
+  local res = require("scripts.resources")
+
   global.highscore = cupid.load('highscore', 0)
+  res.sounds.lose = love.audio.newSource('sfx/lose.wav', 'static')
 end
 
 function global.update(dt)
@@ -43,7 +46,12 @@ function global.setStart()
 end
 
 function global.setRunning() gameState = 'running' end
-function global.setEnd() gameState = 'end' end
+function global.setEnd()
+  local res = require("scripts.resources")
+
+  gameState = 'end'
+  res.play(res.sounds.lose)
+end
 
 function global.isStart() return gameState == 'start' end
 function global.isRunning() return gameState == 'running' end

@@ -17,11 +17,19 @@ function love.load()
   gifts.load()
 
   Global.setStart()
+
+  res.music.base = love.audio.newSource('music/song.wav', 'stream')
+  res.music.base:setLooping(true)
+  res.music.base:play()
 end
 
 function love.update(dt)
   cupid.update(dt)
   Global.update(dt)
+
+  if Global.isRunning() then res.music.base:setPitch(1)
+  elseif Global.isStart() then res.music.base:setPitch(0.9)
+  else res.music.base:setPitch(0.6) end
 
   if cupid.input.pressed("jump") and Global.isStart() then
     Global.setRunning()

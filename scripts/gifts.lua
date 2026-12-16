@@ -19,6 +19,7 @@ end
 
 function gifts.load()
   res.images.gift = love.graphics.newImage('sprites/gift.png')
+  res.sounds.gift = love.audio.newSource('sfx/gift_pickup.wav', 'static')
 end
 
 function gifts.update(dt)
@@ -37,6 +38,7 @@ function gifts.update(dt)
 
     if cupid.overlaps(gift, bird) then
       Global.increaseScore(3)
+      res.play(res.sounds.gift)
       table.remove(gifts.entities, i)
     end
   end

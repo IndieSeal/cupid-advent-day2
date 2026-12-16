@@ -2,7 +2,8 @@ local Global = require('global')
 local cupid = require("cupid")
 local res = require('scripts.resources')
 
-local bird = { x = 50, w = 64, h = 64, vy = 0,
+local BASE_X = 50
+local bird = { x = BASE_X, w = 64, h = 64, vy = 0,
   jumpForce = -200, gravity = 350,
   angle = 0, rotationV = 0.1, colBox = {}
 }
@@ -30,6 +31,9 @@ end
 function bird.load()
   res.images.santa = cupid.sprite('sprites/santa.png')
   res.images.explosionPS = love.graphics.newImage('sprites/explosionPS.png')
+
+  res.sounds.explosion = love.audio.newSource('sfx/explosion.wav', 'static')
+  res.sounds.explosion:setVolume(0.1)
 end
 
 function bird.update(dt)
@@ -37,17 +41,22 @@ function bird.update(dt)
     particle.ps:update(dt)
   end
 
-  if Global.isRunning() == false then return end
-
-  if cupid.input.pressed("jump") then
+  if Global.isRunning() and cupid.input.pressed("jump") then
     bird.vy = bird.jumpForce
     createExplosionParticles()
+    res.play(res.sounds.explosion)
   end
+
+  if Global.isStart() then return end
   bird.vy = math.min(bird.vy + (bird.gravity * dt), MAX_FALL_VELOCITY)
   bird.y = bird.y + (bird.vy * dt)
 
   bird.angle = (bird.angle + (math.abs(bird.vy) * bird.rotationV * dt))%360
 
+  if Global.isRunning() == false then
+    bird.x = bird.x + bird.gravity * dt
+    return
+  end
   local yLimit = -bird.h/2
   if bird.y < yLimit then
     bird.y = yLimit
@@ -71,6 +80,7 @@ function bird.draw()
 end
 
 function bird.reset()
+  bird.x = BASE_X
   bird.y = Global.SCREEN_H / 2
   bird.angle = 0
 end
